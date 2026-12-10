@@ -5,6 +5,11 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // *.type.ts files group request/response types in namespaces.
+  {
+    files: ["**/*.type.ts"],
+    rules: { "@typescript-eslint/no-namespace": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cake Shop (Antikode Frontend Developer Test)
 
-## Getting Started
+A cake e-commerce front end: browse cakes, manage a cart with cake wording and
+greeting card messages, set delivery details, sign in and check out.
 
-First, run the development server:
+This is a developer test built from the provided design. It is not an official
+Union Bakery site.
+
+**Stack:** Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4,
+shadcn/ui (Base UI).
+
+## Setup
+
+Requires Node.js 22 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts: `npm run build`, `npm run start`, `npm run lint`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> **Windows 11:** if Next.js fails with "Failed to load SWC binary" and "An
+> Application Control policy has blocked this file", Smart App Control is
+> blocking the unsigned native binary. Use WSL, or turn Smart App Control off.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variables
 
-## Learn More
+| Name | Description | Default |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Base URL of the shop API | `https://api-natron.antikode.dev/api` |
 
-To learn more about Next.js, take a look at the following resources:
+The value is inlined at build time, so set it before building.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Feature-driven, with a domain / infrastructure / presentation split.
 
-## Deploy on Vercel
+```
+src/
+  app/          Routes only; each page re-exports from a feature
+  commons/      HTTP service, auth core, shared types and utilities
+  commons-ui/   shadcn components (systems/), shared molecules, layout
+  features/     Auth, Cart, Checkout, Home, Product
+    <Feature>/
+      domain/          Types, repository contract, use cases, controller
+      infrastructure/  API implementation, hooks, storage
+      presentation/    Pages, organisms, molecules
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Implementation notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Checkout:** a guest is sent to `/login?checkout=1`. The delivery details are
+  kept in `sessionStorage`, and the order is placed automatically after login or
+  registration. Success shows a toast and an order summary inside the cart
+  drawer (no checkout page). If it fails, the cart reopens with the details
+  filled in and the error shown. The API returns no order number, so none is
+  displayed.
+- **Session:** the access token is stored in `localStorage` because the API
+  returns it in the response body. A production app should prefer an httpOnly
+  cookie set by a server.
+- **Data:** product data is fetched on the server and cached for a few minutes.
+  Cart, auth and checkout call the API from the browser.
+- **Rate limits:** requests answered with 429 are retried, except login and
+  register.
+- **API behaviour worked around:**
+  - Each cart endpoint wraps the cart differently; use cases unwrap it.
+  - Updating a line replaces both messages, and sending both empty changes
+    nothing, so a single space is sent to clear them.
+- **Accessibility:** semantic landmarks, skip link, labelled form controls with
+  linked error messages, keyboard-operable size picker and dialogs, reduced
+  motion respected.
+
+## Creative additions
+
+The brief invites ideas beyond the design:
+
+- Order confirmation inside the cart drawer, summarising the items and delivery
+  details, with "Continue shopping" leading to the shop.
+- Skeletons while data and images load.
+- A loading line at the top during page navigation and API requests.
+- Subtle entrance, hover and drawer animations that respect reduced motion.
+- Live password rule checklist on registration.
+
+## Assumptions
+
+- "Stock is 0" means the selected variant has `availableForSale: false`; the API
+  gives no stock count.
+- The home page shows 4 products, as the brief says (the design shows 3).
+- Prices are shown in thousands of rupiah, as in the design. Listing cards show
+  the highest variant price, the only one the list endpoint returns.
+- Delivery starts from the next day, in three fixed time slots.
+- Cake wording is limited to 30 characters and card messages to 120.
+- Best seller / seasonal labels are hardcoded where the API sends none.
+- Photos on the home page are product photos standing in for the design artwork,
+  and the logo is set in type.
+- Not backed by the API, so not functional: forgot password, the newsletter
+  checkbox, FAQ, terms, privacy and social links.
+- Tablet layout has no design and was adapted from the mobile and desktop ones.

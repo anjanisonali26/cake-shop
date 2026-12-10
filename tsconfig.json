@@ -19,7 +19,10 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@commons/*": ["./src/commons/*"],
+      "@commons-ui/*": ["./src/commons-ui/*"],
+      "@features/*": ["./src/features/*"]
     }
   },
   "include": [
