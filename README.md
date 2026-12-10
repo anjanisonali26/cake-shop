@@ -19,7 +19,7 @@ cp .env.example .env.local
 npm run dev        # http://localhost:3000
 ```
 
-Other scripts: `npm run build`, `npm run start`, `npm run lint`.
+Other scripts: `npm run build`, `npm run start`, `npm run lint`, `npm test`.
 
 > **Windows 11:** if Next.js fails with "Failed to load SWC binary" and "An
 > Application Control policy has blocked this file", Smart App Control is
@@ -32,6 +32,18 @@ Other scripts: `npm run build`, `npm run start`, `npm run lint`.
 | `NEXT_PUBLIC_API_URL` | Base URL of the shop API | `https://api-natron.antikode.dev/api` |
 
 The value is inlined at build time, so set it before building.
+
+## Tests
+
+```bash
+npm test                # Jest + Testing Library
+npm run test:coverage
+```
+
+Unit tests sit in `__tests__` folders next to the code. They cover price
+formatting, the HTTP service (errors and rate-limit retry), cart messages,
+delivery validation, the checkout flow (guest, success, failure, expired
+session) and the "Add to Cart" stock rule.
 
 ## Project structure
 
@@ -51,7 +63,9 @@ src/
 
 ## Implementation notes
 
-- **Checkout:** a guest is sent to `/login?checkout=1`. The delivery details are
+- **Checkout:** guests can fill a cart. The drawer says up front that signing
+  in is needed, and the button reads "Sign in to checkout". A guest is then
+  sent to `/login?checkout=1`. The delivery details are
   kept in `sessionStorage`, and the order is placed automatically after login or
   registration. Success shows a toast and an order summary inside the cart
   drawer (no checkout page). If it fails, the cart reopens with the details

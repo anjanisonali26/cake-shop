@@ -3,8 +3,9 @@
 import { format, parseISO } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, InfoIcon } from "lucide-react";
 
+import { useSession } from "@commons/core/Auth/infrastructure/auth.hook";
 import { FormField } from "@commons-ui/molecules/FormField";
 import { Button } from "@commons-ui/systems/button";
 import { Calendar } from "@commons-ui/systems/calendar";
@@ -27,6 +28,7 @@ const UNDERLINE = "h-10 w-full rounded-none border-0 border-b bg-transparent px-
 
 export function DeliveryForm({ error }: { error?: string }) {
   const router = useRouter();
+  const isGuest = !useSession();
   const { cart, isMutating, setOpen, setView } = useCart();
   const { submit, isSubmitting } = useCheckout();
   // Prefill after a failed or interrupted checkout. Only rendered in the browser.
@@ -130,8 +132,14 @@ export function DeliveryForm({ error }: { error?: string }) {
             <strong>Checkout failed.</strong> {error}
           </p>
         )}
-        <Button type="submit" className="cta w-full" disabled={!complete || isSubmitting || isMutating || hasSoldOutLine}>
-          {isSubmitting ? "Placing your order…" : "Proceed to checkout"}
+        {isGuest && (
+          <p id="sign-in-notice" className="mb-3 flex gap-2 bg-accent p-3 text-xs">
+            <InfoIcon aria-hidden className="size-4 shrink-0" />
+            You&apos;ll sign in next. Your cart and delivery details are saved.
+          </p>
+        )}
+        <Button aria-describedby={isGuest ? "sign-in-notice" : undefined} type="submit" className="cta w-full" disabled={!complete || isSubmitting || isMutating || hasSoldOutLine}>
+          {isSubmitting ? "Placing your order…" : isGuest ? "Sign in to checkout" : "Proceed to checkout"}
         </Button>
       </div>
     </form>

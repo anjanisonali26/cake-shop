@@ -2,6 +2,7 @@
 
 import { ShoppingBagIcon } from "lucide-react";
 
+import { useSession } from "@commons/core/Auth/infrastructure/auth.hook";
 import { formatPrice, PRICE_NOTE } from "@commons/utils/formatPrice";
 import { EmptyState } from "@commons-ui/molecules/EmptyState";
 import { ErrorState } from "@commons-ui/molecules/ErrorState";
@@ -17,6 +18,7 @@ import { EditLineForm } from "../EditLineForm";
 function CartList() {
   const { cart, status, loadError, isMutating, setOpen, setView, reload } = useCart();
   const lines = cart?.lines.nodes ?? [];
+  const isGuest = !useSession();
 
   if (status === "loading") {
     return (
@@ -56,6 +58,7 @@ function CartList() {
         <Button className="cta w-full" disabled={isMutating} onClick={() => setView({ name: "delivery" })}>
           Choose delivery time
         </Button>
+        {isGuest && <p className="mt-2 text-center text-xs text-muted-foreground">Sign in is required at checkout.</p>}
       </div>
     </>
   );
