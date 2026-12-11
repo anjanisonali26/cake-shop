@@ -1,11 +1,11 @@
 "use client";
 
 import { format, parseISO } from "date-fns";
-import { CheckIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { formatPrice, PRICE_NOTE } from "@commons/utils/formatPrice";
 import { Button } from "@commons-ui/systems/button";
+import { Celebration } from "../../molecules/Celebration";
 import type { OrderSummary } from "@features/Checkout/domain/checkout.order";
 
 export function OrderSuccess({ order, onClose }: { order: OrderSummary; onClose: () => void }) {
@@ -20,9 +20,7 @@ export function OrderSuccess({ order, onClose }: { order: OrderSummary; onClose:
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex-1 overflow-y-auto px-4">
         <div className="flex flex-col items-center py-4 text-center">
-          <span aria-hidden className="grid size-16 animate-in place-items-center rounded-full bg-primary text-primary-foreground duration-500 zoom-in-50 motion-reduce:animate-none">
-            <CheckIcon className="size-8" />
-          </span>
+          <Celebration />
           <h3 className="mt-4 text-lg font-bold uppercase">Order placed</h3>
           <p className="mt-1 text-sm text-muted-foreground">Thank you! We&apos;ve received your order.</p>
         </div>

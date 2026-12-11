@@ -4,12 +4,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { errorMessage } from "@commons/utils/errorMessage";
+import { flyToCart } from "@commons/utils/flyToCart";
 import { formatPrice, PRICE_NOTE } from "@commons/utils/formatPrice";
 import { Button } from "@commons-ui/systems/button";
 import { toMessagePayload } from "@features/Cart/domain/cart.utils";
 import { useCart } from "@features/Cart/infrastructure/cart.hook";
 import { MessageFields } from "@features/Cart/presentation/molecules/MessageFields";
 import { QuantityStepper } from "@features/Cart/presentation/molecules/QuantityStepper";
+import { VariantPicker } from "../../molecules/VariantPicker";
 import type { Product } from "@features/Product/domain/models/product.model";
 
 const NO_MESSAGES = { cakeWording: "", greetingWording: "" };
@@ -42,9 +44,15 @@ export function PurchasePanel({ product, badge }: { product: Product; badge?: Re
     event.preventDefault();
     if (!variant || !available) return;
     setAdding(true);
+    // Fly the photo, or the button when the photo is scrolled out of sight.
+    const photo = document.querySelector<HTMLImageElement>("[data-product-photo] img");
+    const photoVisible = photo && photo.getBoundingClientRect().bottom > 80;
+    const button = (event.nativeEvent as SubmitEvent).submitter;
+    const flight = flyToCart(photoVisible ? photo : button, photo?.currentSrc ?? "");
     try {
       const hasMessage = messages.cakeWording.trim() || messages.greetingWording.trim();
       await addItem({ variantId: variant.id, quantity, ...(hasMessage ? toMessagePayload(messages) : {}) });
+      await flight;
       toast.success("Added to cart", { description: product.title });
       setQuantity(1);
       setMessages(NO_MESSAGES);
@@ -73,35 +81,12 @@ export function PurchasePanel({ product, badge }: { product: Product; badge?: Re
         <p className="mt-1 font-serif text-xs text-muted-foreground italic">{PRICE_NOTE}</p>
 
         {showOptions && (
-          <fieldset className="mt-5 border-t pt-4">
-            <legend className="float-left mb-3 w-full text-xs font-bold tracking-wider uppercase">
-              Cake {product.options[0]?.name.toLowerCase() ?? "option"}
-            </legend>
-            <div className="clear-left grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {variants.map((item) => {
-                const isCm = /^\d+$/.test(item.title);
-                return (
-                  <label key={item.id} className="cursor-pointer">
-                    <input
-                      type="radio"
-                      name="variant"
-                      value={item.id}
-                      checked={item.id === variantId}
-                      onChange={() => setVariantId(item.id)}
-                      className="peer sr-only"
-                    />
-                    <span className="flex h-16 flex-col items-center justify-center border text-maroon transition peer-checked:border-foreground peer-checked:bg-card peer-focus-visible:ring-3 peer-focus-visible:ring-ring">
-                      <span className={`font-serif text-xl font-bold uppercase ${item.availableForSale ? "" : "line-through opacity-50"}`}>
-                        {item.title}
-                      </span>
-                      {isCm && <span className="text-[0.65rem] text-muted-foreground">cm</span>}
-                      {!item.availableForSale && <span className="sr-only">(out of stock)</span>}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
+          <VariantPicker
+            label={`Cake ${product.options[0]?.name.toLowerCase() ?? "option"}`}
+            variants={variants}
+            selected={variantId}
+            onSelect={setVariantId}
+          />
         )}
 
         <div className="mt-4 border-t">

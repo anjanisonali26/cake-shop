@@ -125,3 +125,129 @@
     scroll-behavior: auto;
   }
 }
+
+/* ---------- Motion ---------- */
+
+@keyframes bump {
+  30% { transform: scale(1.6); }
+  60% { transform: scale(0.9); }
+}
+@keyframes flicker {
+  50% { transform: scale(0.86, 1.12) rotate(3deg); }
+}
+@keyframes card-open {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-155deg); }
+}
+@keyframes line-up {
+  from { transform: translateY(105%); }
+}
+@keyframes scroll-cue {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes sprinkle {
+  0% { opacity: 1; transform: translate(-50%, -50%); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) - 50%), calc(var(--y) + 24px)) rotate(var(--turn)); }
+}
+@keyframes reveal {
+  from { opacity: 0; translate: 0 3rem; }
+}
+@keyframes parallax {
+  from { translate: 0 calc(var(--drift) * -1); }
+  to { translate: 0 var(--drift); }
+}
+/* The hero photo lags behind the page while its headline runs ahead. */
+@keyframes hero-photo {
+  to { translate: 0 30%; scale: 1.12; }
+}
+@keyframes hero-title {
+  to { translate: 0 -10rem; opacity: 0; }
+}
+@keyframes rise {
+  from { opacity: 0; translate: 0 1.5rem; }
+}
+@keyframes vanish {
+  to { opacity: 0; }
+}
+
+/* Scroll-driven effects. Browsers without support simply show the content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    /* Shop cards appear as they scroll into view, one column after another. */
+    .reveal-card {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+    .reveal-card:nth-child(2n) {
+      animation-range: entry 5% entry 36%;
+    }
+    .reveal-card:nth-child(3n) {
+      animation-range: entry 10% entry 42%;
+    }
+    /* The scale hides the edges that the drift would otherwise uncover. */
+    .parallax {
+      --drift: 18%;
+      scale: 1.4;
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+    .parallax-soft {
+      --drift: 10%;
+      scale: 1.22;
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+    /* The hero is on screen at load, so it follows the page scroll instead. */
+    .parallax-hero {
+      animation: hero-photo linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    .parallax-title {
+      animation: hero-title linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+  }
+}
+
+/* View transitions between pages */
+::view-transition-group(.morph) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+::view-transition-image-pair(.morph) {
+  isolation: auto;
+}
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(.fade-out) {
+  animation: 150ms ease-out both vanish;
+}
+::view-transition-new(.rise) {
+  animation: 400ms ease-out both rise;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

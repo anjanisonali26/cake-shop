@@ -1,17 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 
 import { SkeletonImage } from "@commons-ui/molecules/SkeletonImage";
 import type { ShopImage } from "@commons/types/shop.type";
 
-export function ProductGallery({ images, title }: { images: ShopImage[]; title: string }) {
+type ProductGalleryProps = { images: ShopImage[]; title: string; transitionName: string };
+
+export function ProductGallery({ images, title, transitionName }: ProductGalleryProps) {
   const [selected, setSelected] = useState(0);
   const current = images[selected] ?? images[0];
 
   return (
     <div className="md:sticky md:top-14 md:h-[calc(100svh-3.5rem)] md:self-start">
-      <div className="relative aspect-square overflow-hidden bg-muted md:aspect-auto md:h-full">
+      <ViewTransition name={transitionName} share="morph" default="none">
+      <div data-product-photo className="relative aspect-square overflow-hidden bg-muted md:aspect-auto md:h-full">
         {current && (
           <SkeletonImage
             key={current.id}
@@ -40,6 +43,7 @@ export function ProductGallery({ images, title }: { images: ShopImage[]; title: 
           </ul>
         )}
       </div>
+      </ViewTransition>
     </div>
   );
 }

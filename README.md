@@ -94,7 +94,25 @@ The brief invites ideas beyond the design:
   details, with "Continue shopping" leading to the shop.
 - Skeletons while data and images load.
 - A loading line at the top during page navigation and API requests.
-- Subtle entrance, hover and drawer animations that respect reduced motion.
+- **Live cake preview:** wording appears on a drawn cake as it is typed, and a
+  greeting card swings open to show the message.
+- **Fly to cart:** the product photo arcs into the cart button, which bumps.
+- **Shared element transition** from a product card to its detail photo
+  (React `<ViewTransition>`; the page is fetched when the card is hovered or
+  focused, to stay within the API's rate limit).
+- **Signature cakes carousel:** moves every 4 seconds and loops. It pauses on
+  hover or keyboard focus, has see-through arrows over the photos, supports
+  swipe, and does not auto-play for reduced motion.
+- **Home page motion:** headline revealed line by line, layered scroll-driven
+  parallax and section reveals (CSS only; browsers without support show it statically).
+- **Shop:** All / Best seller / Seasonal filters with a sliding underline and
+  cards that glide into place, a "View cake" ribbon on hover, and cards that
+  appear as they are scrolled into view.
+- **Order celebration:** a self-drawing check mark with a sprinkle burst.
+- Small touches: a gliding size selector, rolling quantity digits and cart rows
+  that collapse when removed.
+- All motion is built with CSS, the Web Animations API and React, with no
+  animation library, and is switched off for reduced motion.
 - Live password rule checklist on registration.
 
 ## Assumptions

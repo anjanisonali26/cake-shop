@@ -15,15 +15,24 @@ const PHOTO = {
   group: `${CDN}/PistachioRaspberryPie.jpg?v=1766363476`,
 };
 
+const HEADLINE = ["Handcrafted delights", "for every occasion.", "Made fresh daily."];
+
 export default function HomePage() {
   return (
     <>
-      <section aria-labelledby="hero-title" className="relative h-[75svh] min-h-96 overflow-hidden bg-muted md:h-[88svh]">
-        <SkeletonImage src={PHOTO.hero} alt="" preload sizes="100vw" className="animate-in object-cover duration-1000 zoom-in-105 motion-reduce:animate-none" />
+      <section aria-labelledby="hero-title" className="relative h-[75svh] min-h-96 overflow-clip bg-muted md:h-[88svh]">
+        <SkeletonImage src={PHOTO.hero} alt="" preload sizes="100vw" className="parallax-hero object-cover" />
         <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
-        <h1 id="hero-title" className="absolute bottom-8 left-4 max-w-xs animate-in text-lg font-bold text-white uppercase fill-mode-both delay-200 duration-700 fade-in slide-in-from-bottom-4 sm:left-8 md:right-16 md:bottom-16 md:left-auto md:max-w-sm md:text-2xl">
-          Handcrafted delights for every occasion. Made fresh daily.
+        <h1 id="hero-title" className="parallax-title absolute bottom-8 left-4 max-w-xs text-lg font-bold text-white uppercase sm:left-8 md:right-16 md:bottom-16 md:left-auto md:max-w-sm md:text-2xl">
+          {HEADLINE.map((line, index) => (
+            <span key={line} className="block overflow-clip">
+              <span className="block motion-safe:animate-[line-up_900ms_cubic-bezier(0.2,0.7,0.2,1)_both]" style={{ animationDelay: `${250 + index * 160}ms` }}>
+                {line}{" "}
+              </span>
+            </span>
+          ))}
         </h1>
+        <span aria-hidden className="absolute bottom-3 left-1/2 hidden h-8 w-px bg-white/70 motion-safe:animate-[scroll-cue_1.8s_ease-in-out_infinite] md:block" />
       </section>
 
       <section aria-labelledby="signature-title" className="px-4 py-8 sm:px-8">
@@ -33,25 +42,25 @@ export default function HomePage() {
             Shop now
           </Link>
         </div>
-        <Suspense fallback={<ProductGridSkeleton variant="rail" />}>
-          <ProductList limit={4} variant="rail" />
+        <Suspense fallback={<ProductGridSkeleton variant="carousel" />}>
+          <ProductList limit={4} variant="carousel" />
         </Suspense>
         <Link href="/shop" className={buttonVariants({ className: "cta mt-4 w-full md:hidden" })}>
           Shop now
         </Link>
       </section>
 
-      <section aria-labelledby="craft-title" className="relative h-96 overflow-hidden bg-footer md:h-[36rem]">
-        <SkeletonImage src={PHOTO.craft} alt="" sizes="100vw" className="object-cover" />
+      <section aria-labelledby="craft-title" className="relative h-96 overflow-clip bg-footer md:h-[36rem]">
+        <SkeletonImage src={PHOTO.craft} alt="" sizes="100vw" className="parallax object-cover" />
         <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
-        <div className="absolute bottom-6 left-4 max-w-md text-white sm:left-8">
+        <div className="reveal absolute bottom-6 left-4 max-w-md text-white sm:left-8">
           <h2 id="craft-title" className="text-lg font-bold uppercase">Union made is well made</h2>
           <p className="mt-1 text-sm text-white/80">Our cakes are crafted with premium ingredients to guarantee quality in every bite.</p>
         </div>
       </section>
 
       <section id="group-order" aria-labelledby="group-title" className="grid scroll-mt-14 items-center gap-6 bg-card px-4 py-8 sm:px-8 md:grid-cols-2 md:py-12">
-        <div className="max-w-sm md:justify-self-center">
+        <div className="reveal max-w-sm md:justify-self-center">
           <Logo className="text-primary" />
           <h2 id="group-title" className="mt-2 text-xl font-bold uppercase">Group order</h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -61,8 +70,8 @@ export default function HomePage() {
             Discover more
           </a>
         </div>
-        <div className="relative aspect-5/4 overflow-hidden">
-          <SkeletonImage src={PHOTO.group} alt="Pistachio raspberry pie with a slice served" sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-bottom" />
+        <div className="reveal relative aspect-5/4 overflow-clip">
+          <SkeletonImage src={PHOTO.group} alt="Pistachio raspberry pie with a slice served" sizes="(min-width: 768px) 50vw, 100vw" className="parallax-soft object-cover object-bottom" />
         </div>
       </section>
     </>

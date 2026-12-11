@@ -74,12 +74,13 @@ export function Header() {
           <button
             type="button"
             className={LINK}
+            data-cart-target
             onClick={() => setOpen(true)}
             aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`}
           >
             Cart
             {count > 0 && (
-              <span key={count} aria-hidden className="ml-1 inline-block animate-in zoom-in-50">({count})</span>
+              <span key={count} aria-hidden className="ml-1 inline-block motion-safe:animate-[bump_600ms_ease-out]">({count})</span>
             )}
           </button>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>

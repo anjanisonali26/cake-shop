@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { SkeletonImage } from "@commons-ui/molecules/SkeletonImage";
@@ -23,22 +23,37 @@ function describe(line: CartLine) {
 export function CartLineItem({ line }: { line: CartLine }) {
   const { removeLine, setView } = useCart();
   const [removing, setRemoving] = useState(false);
+  const row = useRef<HTMLLIElement>(null);
   const { merchandise } = line;
   const name = merchandise.product.title;
 
   async function remove() {
     setRemoving(true);
+    // Collapse the row straight away; it is restored if the request fails.
+    const element = row.current;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const collapse = still
+      ? undefined
+      : element?.animate?.(
+          [
+            { height: `${element.offsetHeight}px`, opacity: 1 },
+            { height: "0px", opacity: 0, paddingTop: 0, paddingBottom: 0, transform: "translateX(40%)" },
+          ],
+          { duration: 300, easing: "ease-in", fill: "forwards" },
+        );
     try {
+      await collapse?.finished;
       await removeLine(line.id);
       toast.success(`${name} removed`);
     } catch (error) {
+      collapse?.cancel();
       toast.error(errorMessage(error));
       setRemoving(false);
     }
   }
 
   return (
-    <li className="flex animate-in gap-3 border-b py-3 fade-in slide-in-from-right-4 aria-busy:opacity-50" aria-busy={removing}>
+    <li ref={row} className="flex overflow-hidden animate-in gap-3 border-b py-3 fade-in slide-in-from-right-4 aria-busy:opacity-50" aria-busy={removing}>
       <div className="relative size-20 shrink-0 overflow-hidden bg-muted">
         {merchandise.image && <SkeletonImage src={merchandise.image.url} alt="" sizes="80px" className="object-cover" />}
       </div>

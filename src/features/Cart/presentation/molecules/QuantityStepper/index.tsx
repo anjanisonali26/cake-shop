@@ -24,8 +24,11 @@ export function QuantityStepper({ value, onChange, label, disabled }: QuantitySt
       >
         <CircleMinusIcon className="size-5" />
       </Button>
-      <output aria-live="polite" className="w-7 text-center text-sm font-semibold tabular-nums">
-        {value}
+      <output aria-live="polite" className="w-7 overflow-hidden text-center text-sm font-semibold tabular-nums">
+        {/* The new key replays the roll on every change. */}
+        <span key={value} className="block animate-in duration-200 fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
+          {value}
+        </span>
       </output>
       <Button
         type="button"

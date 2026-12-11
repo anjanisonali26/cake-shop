@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 
 import { ErrorState } from "@commons-ui/molecules/ErrorState";
 import { Skeleton } from "@commons-ui/systems/skeleton";
@@ -36,7 +36,7 @@ async function ProductDetail({ params }: Pick<Props, "params">) {
         </ol>
       </nav>
       <article className="grid animate-in fade-in md:grid-cols-2">
-        <ProductGallery key={product.id} images={product.images.nodes} title={product.title} />
+        <ProductGallery key={product.id} images={product.images.nodes} title={product.title} transitionName={`cake-${handle}`} />
         <div className="flex min-w-0 flex-col">
           <PurchasePanel
             key={product.id}
@@ -65,8 +65,16 @@ function ProductDetailSkeleton() {
 
 export default function ProductDetailPage({ params }: Props) {
   return (
-    <Suspense fallback={<ProductDetailSkeleton />}>
-      <ProductDetail params={params} />
+    <Suspense
+      fallback={
+        <ViewTransition exit="fade-out" default="none">
+          <ProductDetailSkeleton />
+        </ViewTransition>
+      }
+    >
+      <ViewTransition enter="rise" default="none">
+        <ProductDetail params={params} />
+      </ViewTransition>
     </Suspense>
   );
 }

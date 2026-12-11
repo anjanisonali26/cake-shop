@@ -5,6 +5,8 @@ import { useState } from "react";
 import { Checkbox } from "@commons-ui/systems/checkbox";
 import { Textarea } from "@commons-ui/systems/textarea";
 import { MESSAGE_LIMIT, type CartMessages } from "@features/Cart/domain/cart.utils";
+import { CakePreview } from "../CakePreview";
+import { GreetingCardPreview } from "../GreetingCardPreview";
 
 const FIELDS = [
   { name: "cakeWording", label: "Add cake wording", placeholder: "Happy Birthday!" },
@@ -58,6 +60,8 @@ export function MessageFields({ idPrefix, value, onChange }: MessageFieldsProps)
                 onChange={(event) => onChange({ ...value, [name]: event.target.value })}
               />
             )}
+            {on && name === "cakeWording" && <CakePreview wording={value.cakeWording} />}
+            {on && name === "greetingWording" && <GreetingCardPreview message={value.greetingWording} />}
           </div>
         );
       })}
