@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CheckIcon } from "lucide-react";
 
 import { signUp } from "@commons/core/Auth/infrastructure/auth.hook";
 import { FormField } from "@commons-ui/molecules/FormField";
 import { Button } from "@commons-ui/systems/button";
 import { Checkbox } from "@commons-ui/systems/checkbox";
 import { Input } from "@commons-ui/systems/input";
+import { CakeMascot } from "../../molecules/CakeMascot";
+import { useMascot } from "../../molecules/CakeMascot/useMascot";
 import { PasswordInput } from "../../molecules/PasswordInput";
 import { AuthCard } from "../../templates/Auth.template";
 import { UNDERLINE, useAuthForm } from "../../useAuthForm";
@@ -29,14 +30,16 @@ export function RegisterForm() {
   const passwordOk = PASSWORD_RULES.every((rule) => rule.test(values.password));
   const complete = passwordOk && Object.values(values).every((value) => value.trim());
 
+  const { mascot, formProps, setPasswordVisible } = useMascot();
+
   return (
-    <AuthCard title="New customers" description="Create an account for seamless checkout experience & access to your order history.">
-      <form noValidate onSubmit={onSubmit} className="grid gap-4">
+    <AuthCard title="New customers" art={<CakeMascot {...mascot} />} description="Create an account for seamless checkout experience & access to your order history.">
+      <form noValidate onSubmit={onSubmit} {...formProps} className="grid gap-4">
         <FormField id="email" label="Email" error={errors.email}>
           {(field) => <Input {...field} {...bind("email")} type="email" autoComplete="email" placeholder="Enter email" required className={UNDERLINE} />}
         </FormField>
         <FormField id="password" label="Create password" error={errors.password}>
-          {(field) => <PasswordInput {...field} {...bind("password")} autoComplete="new-password" placeholder="Enter password" required className={UNDERLINE} />}
+          {(field) => <PasswordInput {...field} onVisibleChange={setPasswordVisible} {...bind("password")} autoComplete="new-password" placeholder="Enter password" required className={UNDERLINE} />}
         </FormField>
         <div className="text-xs">
           <p>Password must contain:</p>
@@ -45,7 +48,14 @@ export function RegisterForm() {
               const met = rule.test(values.password);
               return (
                 <li key={rule.label} className={`flex items-center gap-1.5 transition-colors ${met ? "text-primary" : "text-muted-foreground"}`}>
-                  {met ? <CheckIcon aria-hidden className="size-3" /> : <span aria-hidden className="w-3 text-center">·</span>}
+                  {met ? (
+                    // The tick draws itself the moment the rule is met.
+                    <svg aria-hidden viewBox="0 0 24 24" className="size-3 fill-none stroke-current stroke-[3.5]">
+                      <path d="M4 12.5 9.5 18 20 6.5" pathLength={1} strokeDasharray={1} strokeLinecap="round" className="motion-safe:animate-[draw_400ms_ease-out_both]" />
+                    </svg>
+                  ) : (
+                    <span aria-hidden className="w-3 text-center">·</span>
+                  )}
                   {rule.label}
                   <span className="sr-only">{met ? "(met)" : "(not met)"}</span>
                 </li>

@@ -108,6 +108,12 @@ The brief invites ideas beyond the design:
 - **Shop:** All / Best seller / Seasonal filters with a sliding underline and
   cards that glide into place, a "View cake" ribbon on hover, and cards that
   appear as they are scrolled into view.
+- **Checkout progress:** a delivery truck drives along Cart, Delivery and Done.
+- **Illustrated empty states:** a cake box opens when the cart is empty, and a
+  cake gets nibbled on the "not found" page.
+- **Sign in and register:** a cake mascot watches you type and covers its eyes
+  for the password, the form shakes when something is wrong, and each password
+  rule gets a self-drawing tick.
 - **Order celebration:** a self-drawing check mark with a sprinkle burst.
 - Small touches: a gliding size selector, rolling quantity digits and cart rows
   that collapse when removed.
@@ -117,6 +123,8 @@ The brief invites ideas beyond the design:
 
 ## Assumptions
 
+- Phone numbers are entered with a country code (Indonesia by default, plus a
+  few nearby and common ones) and sent as one number, e.g. `+6281234567890`.
 - "Stock is 0" means the selected variant has `availableForSale: false`; the API
   gives no stock count.
 - The home page shows 4 products, as the brief says (the design shows 3).

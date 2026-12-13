@@ -24,11 +24,11 @@ describe("delivery validation", () => {
     expect(validateDelivery({ ...valid, deliveryDate: "2030-05-01" }).deliveryDate).toBeDefined();
   });
 
-  it.each(["+62 812-3456-7890", "08123456"])("accepts the phone number %s", (phone) => {
+  it.each(["+62 812-3456-7890", "081234567", "+6581234567"])("accepts the phone number %s", (phone) => {
     expect(validateDelivery({ ...valid, phone }).phone).toBeUndefined();
   });
 
-  it.each(["1234567", "phone", "0812345678901234"])("rejects the phone number %s", (phone) => {
+  it.each(["1234567", "phone", "+6281234567890123"])("rejects the phone number %s", (phone) => {
     expect(validateDelivery({ ...valid, phone }).phone).toBeDefined();
   });
 });

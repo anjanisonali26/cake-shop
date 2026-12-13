@@ -1,3 +1,5 @@
+import { maxPhoneDigits, MIN_PHONE_DIGITS, splitPhone } from "./checkout.phone";
+
 export type DeliveryDetails = {
   deliveryDate: string;
   deliveryTime: string;
@@ -27,8 +29,9 @@ export function validateDelivery(details: DeliveryDetails): DeliveryErrors {
     errors.deliveryDate = "The earliest delivery is tomorrow.";
   }
   if (!details.deliveryTime) errors.deliveryTime = "Choose a delivery time.";
-  if (!/^\+?\d{8,15}$/.test(details.phone.replace(/[\s-]/g, ""))) {
-    errors.phone = "Enter a phone number with 8 to 15 digits.";
+  const { code, number } = splitPhone(details.phone);
+  if (number.length < MIN_PHONE_DIGITS || number.length > maxPhoneDigits(code)) {
+    errors.phone = `Enter a phone number with ${MIN_PHONE_DIGITS} to ${maxPhoneDigits(code)} digits.`;
   }
   return errors;
 }

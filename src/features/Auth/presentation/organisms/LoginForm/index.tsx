@@ -7,6 +7,8 @@ import { signIn } from "@commons/core/Auth/infrastructure/auth.hook";
 import { FormField } from "@commons-ui/molecules/FormField";
 import { Button, buttonVariants } from "@commons-ui/systems/button";
 import { Input } from "@commons-ui/systems/input";
+import { CakeMascot } from "../../molecules/CakeMascot";
+import { useMascot } from "../../molecules/CakeMascot/useMascot";
 import { PasswordInput } from "../../molecules/PasswordInput";
 import { AuthCard } from "../../templates/Auth.template";
 import { UNDERLINE, useAuthForm } from "../../useAuthForm";
@@ -14,10 +16,12 @@ import { UNDERLINE, useAuthForm } from "../../useAuthForm";
 export function LoginForm() {
   const { bind, errors, formError, busy, busyLabel, onSubmit, fromCheckout } = useAuthForm({ email: "", password: "" }, signIn);
 
+  const { mascot, formProps, setPasswordVisible } = useMascot();
+
   return (
     <>
-      <AuthCard title="Returning customers" description="If you already have an account, please log in to continue.">
-        <form noValidate onSubmit={onSubmit} className="grid gap-4">
+      <AuthCard title="Returning customers" art={<CakeMascot {...mascot} />} description="If you already have an account, please log in to continue.">
+        <form noValidate onSubmit={onSubmit} {...formProps} className="grid gap-4">
           {fromCheckout && (
             <p role="status" className="bg-accent p-3 text-xs">
               Sign in to finish your order. We&apos;ll place it for you right after.
@@ -27,7 +31,7 @@ export function LoginForm() {
             {(field) => <Input {...field} {...bind("email")} type="email" autoComplete="email" placeholder="Enter email" required className={UNDERLINE} />}
           </FormField>
           <FormField id="password" label="Password" error={errors.password}>
-            {(field) => <PasswordInput {...field} {...bind("password")} autoComplete="current-password" placeholder="Enter password" required className={UNDERLINE} />}
+            {(field) => <PasswordInput {...field} onVisibleChange={setPasswordVisible} {...bind("password")} autoComplete="current-password" placeholder="Enter password" required className={UNDERLINE} />}
           </FormField>
           <button
             type="button"

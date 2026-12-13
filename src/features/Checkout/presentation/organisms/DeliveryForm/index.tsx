@@ -13,6 +13,7 @@ import { Input } from "@commons-ui/systems/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@commons-ui/systems/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@commons-ui/systems/select";
 import { useCart } from "@features/Cart/infrastructure/cart.hook";
+import { COUNTRY_CODES, maxPhoneDigits, splitPhone } from "@features/Checkout/domain/checkout.phone";
 import {
   DELIVERY_TIMES,
   earliestDeliveryDate,
@@ -35,6 +36,8 @@ export function DeliveryForm({ error }: { error?: string }) {
   const [details, setDetails] = useState(() => pendingCheckoutStore.get() ?? EMPTY);
   const [errors, setErrors] = useState<DeliveryErrors>({});
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [countryCode, setCountryCode] = useState(() => splitPhone(details.phone).code);
+  const phoneNumber = splitPhone(details.phone, countryCode).number;
   const hasSoldOutLine = cart?.lines.nodes.some((line) => !line.merchandise.availableForSale);
   const complete = details.deliveryDate && details.deliveryTime && details.phone;
   const selectedDate = details.deliveryDate ? parseISO(details.deliveryDate) : undefined;
@@ -42,6 +45,14 @@ export function DeliveryForm({ error }: { error?: string }) {
   function change(field: keyof DeliveryDetails, value: string) {
     setDetails((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+  }
+
+  // Saved as one international number, e.g. +6281234567890.
+  function changePhone(value: string, selectedCode = countryCode) {
+    const { code, number } = splitPhone(value, selectedCode);
+    const digits = number.slice(0, maxPhoneDigits(code));
+    setCountryCode(code);
+    change("phone", digits ? code + digits : "");
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -112,17 +123,29 @@ export function DeliveryForm({ error }: { error?: string }) {
           hint="We'll use this number to reach you about your delivery."
         >
           {(field) => (
-            <Input
-              {...field}
-              type="tel"
-              required
-              inputMode="tel"
-              autoComplete="tel"
-              className={UNDERLINE}
-              placeholder="Input phone number"
-              value={details.phone}
-              onChange={(event) => change("phone", event.target.value)}
-            />
+            <div className="flex gap-3">
+              <Select value={countryCode} onValueChange={(value) => changePhone(phoneNumber, String(value))}>
+                <SelectTrigger aria-label="Country code" className={`${UNDERLINE} w-20 shrink-0 data-[size=default]:h-10`}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="min-w-48">
+                  {COUNTRY_CODES.map(({ code, country }) => (
+                    <SelectItem key={code} value={code}>{code} {country}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                {...field}
+                type="tel"
+                required
+                inputMode="numeric"
+                autoComplete="tel-national"
+                className={UNDERLINE}
+                placeholder="81234567890"
+                value={phoneNumber}
+                onChange={(event) => changePhone(event.target.value)}
+              />
+            </div>
           )}
         </FormField>
       </div>

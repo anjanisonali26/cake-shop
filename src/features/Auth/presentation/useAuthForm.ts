@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { ApiError } from "@commons/services/http.service";
 import { errorMessage } from "@commons/utils/errorMessage";
+import { shake } from "@commons/utils/shake";
 import { useCheckout } from "@features/Checkout/infrastructure/checkout.hook";
 import { pendingCheckoutStore } from "@features/Checkout/infrastructure/checkout.storage";
 
@@ -33,6 +34,7 @@ export function useAuthForm<T extends Record<string, string>>(
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setFormError("");
 
     const invalid: Record<string, string> = {};
@@ -45,7 +47,8 @@ export function useAuthForm<T extends Record<string, string>>(
     setErrors(invalid);
     const firstInvalid = Object.keys(invalid)[0];
     if (firstInvalid) {
-      event.currentTarget.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
+      shake(form);
+      form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
       return;
     }
 
@@ -57,6 +60,7 @@ export function useAuthForm<T extends Record<string, string>>(
         setErrors(Object.fromEntries(error.fieldErrors.map((item) => [item.error, item.message])));
       }
       setFormError(errorMessage(error));
+      shake(form);
       setBusy(false);
       return;
     }
